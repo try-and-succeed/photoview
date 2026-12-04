@@ -10,6 +10,10 @@ import (
 
 type NotificationChannel = chan<- *models.Notification
 
+// ListenerBufferSize is how many notifications a listener's channel should
+// hold. BroadcastNotification drops what does not fit instead of waiting.
+const ListenerBufferSize = 32
+
 type NotificationListener struct {
 	listenerID int
 	user       models.User
@@ -76,8 +80,17 @@ func BroadcastNotification(notification *models.Notification) {
 	notificationLock.Lock()
 	defer notificationLock.Unlock()
 
+	// Never wait for a listener. A client whose connection has stalled stops
+	// reading its channel, and a blocking send would hold notificationLock
+	// for as long as that lasts: the scanner queue, which broadcasts its
+	// progress, would stop starting jobs, and new or closing subscriptions
+	// would wait for the lock as well. Such a client misses the notification.
 	for _, listener := range notificationListeners {
-		listener.channel <- notification
+		select {
+		case listener.channel <- notification:
+		default:
+			log.Printf("Notification listener %d is not reading, dropping notification %q", listener.listenerID, notification.Key)
+		}
 	}
 
 }

@@ -21,7 +21,10 @@ func (r *subscriptionResolver) Notification(ctx context.Context) (<-chan *models
 		return nil, auth.ErrUnauthorized
 	}
 
-	notificationChannel := make(chan *models.Notification, 1)
+	// Broadcasts drop a notification when this channel is full rather than
+	// wait, so leave room for a burst that arrives faster than the websocket
+	// sends it - e.g. the last progress update followed by "Scanner complete".
+	notificationChannel := make(chan *models.Notification, notification.ListenerBufferSize)
 
 	listenerID := notification.RegisterListener(user, notificationChannel)
 
