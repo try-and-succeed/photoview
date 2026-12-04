@@ -325,9 +325,9 @@
       },
       "reset_cover": "Titelbild zurücksetzen",
       "scan": {
-        "new_sub_albums": "",
-        "rescan": "",
-        "title": ""
+        "new_sub_albums": "Nur dieses Album und neue Unterordner scannen",
+        "rescan": "Dieses Album mit allen Unteralben neu scannen",
+        "title": "Scanner"
       },
       "set_cover": "Als Album Titelbild setzen",
       "title_placeholder": ""
