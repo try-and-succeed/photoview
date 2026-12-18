@@ -10,6 +10,7 @@ import (
 	"github.com/photoview/photoview/api/graphql/models"
 	"github.com/photoview/photoview/api/test_utils"
 	"github.com/stretchr/testify/assert"
+	"gorm.io/gorm"
 )
 
 func TestScanAlbumAuthorization(t *testing.T) {
@@ -211,7 +212,7 @@ func TestScannerQueueVisibilityAndCancel(t *testing.T) {
 	assert.NoError(t, err)
 
 	origStatus := getScannerQueueStatus
-	getScannerQueueStatus = func() []models.ScannerQueueItem {
+	getScannerQueueStatus = func() ([]models.ScannerQueueItem, []int) {
 		items := []models.ScannerQueueItem{
 			{Album: &ownedAlbum, Status: models.ScannerJobStatusRunning},
 			{Album: &foreignAlbum, Status: models.ScannerJobStatusQueued},
@@ -220,15 +221,9 @@ func TestScannerQueueVisibilityAndCancel(t *testing.T) {
 		for i := range foreignQueued {
 			items = append(items, models.ScannerQueueItem{Album: &foreignQueued[i], Status: models.ScannerJobStatusQueued})
 		}
-		return items
+		return items, []int{ownedChild.ID, foreignAlbum.ID, foreignQueued[0].ID}
 	}
 	t.Cleanup(func() { getScannerQueueStatus = origStatus })
-
-	origFinished := getFinishedAlbumIDs
-	getFinishedAlbumIDs = func() []int {
-		return []int{ownedChild.ID, foreignAlbum.ID, foreignQueued[0].ID}
-	}
-	t.Cleanup(func() { getFinishedAlbumIDs = origFinished })
 
 	cancelled := make([]int, 0)
 	origCancel := cancelScanJob
@@ -237,6 +232,14 @@ func TestScannerQueueVisibilityAndCancel(t *testing.T) {
 		return true
 	}
 	t.Cleanup(func() { cancelScanJob = origCancel })
+
+	var cancelledSet map[int]struct{}
+	origCancelJobs := cancelScanJobs
+	cancelScanJobs = func(albumIDs map[int]struct{}) int {
+		cancelledSet = albumIDs
+		return 2
+	}
+	t.Cleanup(func() { cancelScanJobs = origCancelJobs })
 
 	allCancelled := 0
 	origCancelAll := cancelAllScanJobs
@@ -314,13 +317,65 @@ func TestScannerQueueVisibilityAndCancel(t *testing.T) {
 		assert.Empty(t, cancelled, "a denied request must not reach the queue")
 	})
 
-	t.Run("cancel all only reaches a user's own jobs", func(t *testing.T) {
+	t.Run("an owner and an admin can cancel a job", func(t *testing.T) {
+		for _, test := range []struct {
+			user  *models.User
+			album models.Album
+		}{{owner, ownedChild}, {admin, foreignAlbum}} {
+			cancelled = cancelled[:0]
+
+			ok, err := m.CancelScanJob(auth.AddUserToContext(context.Background(), test.user), test.album.ID)
+			assert.NoError(t, err)
+			assert.True(t, ok)
+			assert.Equal(t, []int{test.album.ID}, cancelled)
+		}
+	})
+
+	t.Run("cancelling the job of an unknown album fails", func(t *testing.T) {
 		cancelled = cancelled[:0]
 
+		_, err := m.CancelScanJob(auth.AddUserToContext(context.Background(), admin), 999999)
+		assert.ErrorIs(t, err, gorm.ErrRecordNotFound)
+		assert.Empty(t, cancelled)
+	})
+
+	t.Run("without a user nothing is shown or cancelled", func(t *testing.T) {
+		cancelled, cancelledSet, allCancelled = cancelled[:0], nil, 0
+
+		_, err := q.ScannerQueueStatus(context.Background(), 20)
+		assert.ErrorIs(t, err, auth.ErrUnauthorized)
+		_, err = m.CancelScanJob(context.Background(), ownedAlbum.ID)
+		assert.ErrorIs(t, err, auth.ErrUnauthorized)
+		_, err = m.CancelAllScanJobs(context.Background())
+		assert.ErrorIs(t, err, auth.ErrUnauthorized)
+
+		assert.Empty(t, cancelled)
+		assert.Nil(t, cancelledSet)
+		assert.Zero(t, allCancelled)
+	})
+
+	t.Run("a failed ownership lookup shows and cancels nothing", func(t *testing.T) {
+		cancelledSet, allCancelled = nil, 0
+
+		// The database refuses to run a query under a cancelled context.
+		ctx, cancel := context.WithCancel(auth.AddUserToContext(context.Background(), owner))
+		cancel()
+
+		status, err := q.ScannerQueueStatus(ctx, 20)
+		assert.ErrorIs(t, err, context.Canceled)
+		assert.Nil(t, status)
+		_, err = m.CancelAllScanJobs(ctx)
+		assert.ErrorIs(t, err, context.Canceled)
+
+		assert.Nil(t, cancelledSet)
+		assert.Zero(t, allCancelled)
+	})
+
+	t.Run("cancel all only reaches a user's own jobs", func(t *testing.T) {
 		count, err := m.CancelAllScanJobs(auth.AddUserToContext(context.Background(), owner))
 		assert.NoError(t, err)
 		assert.Equal(t, 2, count)
-		assert.Equal(t, []int{ownedAlbum.ID, ownedChild.ID}, cancelled)
+		assert.Equal(t, map[int]struct{}{ownedAlbum.ID: {}, ownedChild.ID: {}}, cancelledSet)
 		assert.Zero(t, allCancelled, "a non-admin must not clear the whole queue")
 	})
 
