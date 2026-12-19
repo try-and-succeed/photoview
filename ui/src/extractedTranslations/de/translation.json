@@ -326,6 +326,15 @@
           "title": "Weboptimiert"
         }
       },
+      "metadata": {
+        "description": "Ein Scan liest Datum und EXIF-Daten nur aus neuen Dateien. Hier lassen sie sich für die Dateien dieses Albums neu einlesen, etwa nachdem das Datum einer Datei geändert wurde.",
+        "done": "{{refreshed}} Medien aktualisiert",
+        "done_with_failures": "{{refreshed}} Medien aktualisiert, {{failed}} konnten nicht gelesen werden",
+        "error": "Einlesen der Metadaten fehlgeschlagen",
+        "refresh": "Datum und EXIF-Daten neu einlesen",
+        "running": "Lese Metadaten...",
+        "title": "Metadaten"
+      },
       "reset_cover": "Titelbild zurücksetzen",
       "scan": {
         "new_sub_albums": "Nur dieses Album und neue Unterordner scannen",

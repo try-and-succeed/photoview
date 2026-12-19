@@ -326,6 +326,15 @@
           "title": ""
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "",
       "scan": {
         "new_sub_albums": "",

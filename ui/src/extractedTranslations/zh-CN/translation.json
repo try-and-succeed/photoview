@@ -324,6 +324,15 @@
           "title": "已转换视频"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "重设封面照片",
       "scan": {
         "new_sub_albums": "",

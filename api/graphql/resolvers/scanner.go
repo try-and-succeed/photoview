@@ -14,6 +14,7 @@ import (
 	"github.com/photoview/photoview/api/database/drivers"
 	"github.com/photoview/photoview/api/graphql/auth"
 	"github.com/photoview/photoview/api/graphql/models"
+	"github.com/photoview/photoview/api/scanner"
 	"github.com/photoview/photoview/api/scanner/periodic_scanner"
 	"github.com/photoview/photoview/api/scanner/scanner_queue"
 	"gorm.io/gorm"
@@ -161,6 +162,46 @@ func (r *mutationResolver) ScanAlbum(ctx context.Context, albumID int, onlyNewSu
 		Finished: false,
 		Success:  scanErr == nil,
 		Message:  &startMessage,
+	}, nil
+}
+
+// RefreshAlbumMetadata is the resolver for the refreshAlbumMetadata field.
+func (r *mutationResolver) RefreshAlbumMetadata(ctx context.Context, albumID int) (*models.MetadataRefreshResult, error) {
+	db := r.DB(ctx)
+
+	user := auth.UserFromContext(ctx)
+	if user == nil {
+		return nil, auth.ErrUnauthorized
+	}
+
+	var album models.Album
+	if err := db.First(&album, albumID).Error; err != nil {
+		// Same answer as for a foreign album, so the ids of other users'
+		// albums cannot be probed.
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, auth.ErrUnauthorized
+		}
+		return nil, fmt.Errorf("get album from database: %w", err)
+	}
+
+	if !user.Admin {
+		ownsAlbum, err := user.OwnsAlbum(db, &album)
+		if err != nil {
+			return nil, err
+		}
+		if !ownsAlbum {
+			return nil, auth.ErrUnauthorized
+		}
+	}
+
+	refreshed, failed, err := scanner.RefreshAlbumMetadata(db, album.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &models.MetadataRefreshResult{
+		Refreshed: refreshed,
+		Failed:    failed,
 	}, nil
 }
 

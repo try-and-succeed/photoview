@@ -50,6 +50,13 @@ extend type Query {
   ): ScannerQueueStatus! @isAuthorized
 }
 
+type MetadataRefreshResult {
+  "Number of media whose metadata was read again"
+  refreshed: Int!
+  "Number of media whose file could not be read"
+  failed: Int!
+}
+
 extend type Mutation {
   "Scan all users for new media"
   scanAll: ScannerResult! @isAdmin
@@ -85,6 +92,14 @@ extend type Mutation {
   removed.
   """
   scanAlbum(albumId: ID!, onlyNewSubAlbums: Boolean = false): ScannerResult! @isAuthorized
+
+  """
+  Read the EXIF data and the date shot of every media in an album again, without
+  its sub-albums. A scan reads them only when it finds a file for the first time,
+  so a date changed in a file afterwards needs this. Faces, favorites and
+  thumbnails are kept. Caller must be an admin or own the album.
+  """
+  refreshAlbumMetadata(albumId: ID!): MetadataRefreshResult! @isAuthorized
 
   """
   Set how often, in seconds, the server should automatically scan for new media,

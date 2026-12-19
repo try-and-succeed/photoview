@@ -328,6 +328,15 @@
           "title": "Vidéos converties"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "Réinitialiser la photo de couverture",
       "scan": {
         "new_sub_albums": "",

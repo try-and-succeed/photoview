@@ -326,6 +326,15 @@
           "title": "Geconverteerde video's"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "Omslagfoto resetten",
       "scan": {
         "new_sub_albums": "",

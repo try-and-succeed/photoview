@@ -10,6 +10,7 @@ import {
 import { SidebarAlbumCover } from './AlbumCovers'
 import SidebarAlbumDownload from './SidebarDownloadAlbum'
 import SidebarAlbumScan from './SidebarAlbumScan'
+import SidebarAlbumMetadata from './SidebarAlbumMetadata'
 
 const albumQuery = gql`
   query getAlbumSidebar($id: ID!) {
@@ -60,6 +61,10 @@ const AlbumSidebar = ({ albumId }: AlbumSidebarProps) => {
             flight for the previous album can't leave this one's button
             stuck disabled. */}
         <SidebarAlbumScan key={albumId} id={albumId} />
+      </div>
+      <div className="mt-8">
+        {/* Remounts on album change, so the result shown belongs to this album. */}
+        <SidebarAlbumMetadata key={albumId} id={albumId} />
       </div>
     </div>
   )
