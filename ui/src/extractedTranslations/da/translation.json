@@ -258,6 +258,15 @@
           "title": "Konverterede videoer"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "Nulstil coverbillede",
       "set_cover": "Set som album coverbillede",
       "title_placeholder": "Albumtitel"

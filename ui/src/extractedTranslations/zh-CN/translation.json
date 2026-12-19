@@ -258,6 +258,15 @@
           "title": "已转换视频"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "重设封面照片",
       "set_cover": "设置为封面图片",
       "title_placeholder": "相册名称"

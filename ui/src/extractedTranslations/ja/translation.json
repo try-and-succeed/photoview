@@ -258,6 +258,15 @@
           "title": "変換済み動画"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "カバー画像をリセット",
       "set_cover": "カバー画像として設定",
       "title_placeholder": "アルバムタイトル"

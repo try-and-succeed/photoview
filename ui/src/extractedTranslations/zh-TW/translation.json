@@ -258,6 +258,15 @@
           "title": "轉檔後的影片"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "重設封面相片",
       "set_cover": "設為封面相片",
       "title_placeholder": "相簿標題"

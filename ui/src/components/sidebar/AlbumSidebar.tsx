@@ -9,6 +9,7 @@ import {
 } from './__generated__/getAlbumSidebar'
 import { SidebarAlbumCover } from './AlbumCovers'
 import SidebarAlbumDownload from './SidebarDownloadAlbum'
+import SidebarAlbumMetadata from './SidebarAlbumMetadata'
 
 const albumQuery = gql`
   query getAlbumSidebar($id: ID!) {
@@ -53,6 +54,10 @@ const AlbumSidebar = ({ albumId }: AlbumSidebarProps) => {
       </div>
       <div className="mt-8">
         <SidebarAlbumDownload albumID={albumId} />
+      </div>
+      <div className="mt-8">
+        {/* Remounts on album change, so the result shown belongs to this album. */}
+        <SidebarAlbumMetadata key={albumId} id={albumId} />
       </div>
     </div>
   )

@@ -258,6 +258,15 @@
           "title": "Converted videos"
         }
       },
+      "metadata": {
+        "description": "A scan reads dates and EXIF data only from new files. Read them again for the files of this album, for example after changing the date of a file.",
+        "done": "Updated {{refreshed}} media",
+        "done_with_failures": "Updated {{refreshed}} media, {{failed}} could not be read",
+        "error": "Reading metadata failed",
+        "refresh": "Read dates and EXIF data again",
+        "running": "Reading metadata...",
+        "title": "Metadata"
+      },
       "reset_cover": "Reset cover photo",
       "set_cover": "Set as album cover photo",
       "title_placeholder": "Album title"

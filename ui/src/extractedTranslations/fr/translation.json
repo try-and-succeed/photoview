@@ -258,6 +258,15 @@
           "title": "Vidéos converties"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "Réinitialiser la photo de couverture",
       "set_cover": "Définir une photo de couverture d'Album",
       "title_placeholder": "Titre de l'Album"

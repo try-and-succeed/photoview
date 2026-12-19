@@ -31,6 +31,13 @@ type MediaDownload struct {
 	MediaURL *MediaURL `json:"mediaUrl"`
 }
 
+type MetadataRefreshResult struct {
+	// Number of media whose metadata was read again
+	Refreshed int `json:"refreshed"`
+	// Number of media whose file could not be read
+	Failed int `json:"failed"`
+}
+
 type Mutation struct {
 }
 

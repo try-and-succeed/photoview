@@ -258,6 +258,15 @@
           "title": "Конвертовані відео"
         }
       },
+      "metadata": {
+        "description": "",
+        "done": "",
+        "done_with_failures": "",
+        "error": "",
+        "refresh": "",
+        "running": "",
+        "title": ""
+      },
       "reset_cover": "Скинути обкладинку",
       "set_cover": "Встановити як обкладинку альбому",
       "title_placeholder": "Назва альбому"
